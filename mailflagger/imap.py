@@ -2,6 +2,7 @@ import collections
 import imaplib
 import logging
 import re
+import ssl
 import time
 
 logger = logging.getLogger(__name__)
@@ -109,8 +110,14 @@ def get_config(args):
 
 
 def imap_connection(config: IMAPConfig):
-    class_ = imaplib.IMAP4_SSL if config.ssl else imaplib.IMAP4
-    c = class_(config.server, config.port)
+    if config.ssl:
+        c = imaplib.IMAP4_SSL(
+            config.server,
+            config.port,
+            ssl_context=ssl.create_default_context(),
+        )
+    else:
+        c = imaplib.IMAP4(config.server, config.port)
     logger.debug('Connected to IMAP server.')
     c.login(config.login, config.password)
     status, info = c.enable('UTF8=ACCEPT')
