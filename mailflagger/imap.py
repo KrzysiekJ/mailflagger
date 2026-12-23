@@ -189,6 +189,6 @@ def process_message(query, imap_config, args, retries=2):
         if retries:
             logger.warning(f'Encountered error: “{exc}”. Retrying…')
             time.sleep(1)
-            process_message(query, imap_config, args, retries - 1)
+            return process_message(query, imap_config, args, retries - 1)
         else:
             raise
