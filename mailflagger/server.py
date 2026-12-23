@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import platform
+import sys
 
 import msgpack
 import zmq.asyncio
@@ -44,9 +45,13 @@ def run(args):
 
     # https://bugs.python.org/issue37373
     if platform.system() == 'Windows':
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-
-    asyncio.run(gather_coro(*aws))
+        if sys.version_info >= (3, 12):
+            asyncio.run(gather_coro(*aws), loop_factory=asyncio.SelectorEventLoop)
+        else:
+            asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+            asyncio.run(gather_coro(*aws))
+    else:
+        asyncio.run(gather_coro(*aws))
 
 
 def modify_subparser(subparser):

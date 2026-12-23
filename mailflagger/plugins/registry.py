@@ -1,15 +1,15 @@
-from typing import Any, Iterable, Tuple
+from collections.abc import Iterable
+from importlib.metadata import entry_points
+from typing import Any
 
-import pkg_resources
 
-
-def iter_command_plugins(default_args, /) -> Iterable[Tuple[str, Any]]:
+def iter_command_plugins(default_args, /) -> Iterable[tuple[str, Any]]:
     ordering = default_args.get('command_ordering', '').split(',')
     ordering.append('daemon')
 
     unordered_commands = {
         entry_point.name: entry_point.load()
-        for entry_point in pkg_resources.iter_entry_points('mailflagger.plugins.commands')}
+        for entry_point in entry_points(group='mailflagger.plugins.commands')}
     for prioritized_name in ordering:
         if command := unordered_commands.pop(prioritized_name, None):
             yield prioritized_name, command
@@ -18,5 +18,5 @@ def iter_command_plugins(default_args, /) -> Iterable[Tuple[str, Any]]:
 
 
 def iter_daemon_plugins():
-    for entry_point in pkg_resources.iter_entry_points('mailflagger.plugins.daemon'):
+    for entry_point in entry_points(group='mailflagger.plugins.daemon'):
         yield entry_point.load()

@@ -4,7 +4,7 @@ Mail Flagger is free software, licensed under [Apache License 2.0](https://apach
 
 ## How to use
 
-1. Install [Python](https://www.python.org) (version 3.8 or newer is required). Windows users: check the “Add Python 3.8 to PATH” option and (if available) click the button “Disable path length limit” at the end of the installation.
+1. Install [Python](https://www.python.org) (version 3.11 or newer is required). Windows users: check the “Add Python to PATH” option and (if available) click the button “Disable path length limit” at the end of the installation.
 2. Install Mail Flagger: either [download a release](https://github.com/KrzysiekJ/mailflagger/releases) for your platform (Windows & Mac OS X only) or use the [custom installation](#custom-installation) method described below.
 3. Start Mail Flagger, fill in the configuration and run the `daemon` command. Security note: Although your email password is stored locally on your computer, if at all, it is currently not encrypted and may be visible in the process command, which may have security implications especially if your computer is simultaneously being used by other people.
 4. Instruct your senders.
