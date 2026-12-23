@@ -1,9 +1,12 @@
 import collections
-import logging
 import imaplib
+import logging
+import re
 import time
 
 logger = logging.getLogger(__name__)
+
+_INVALID_QUERY_RE = re.compile(r'[\x00-\x1f\x7f]|\{[^{}]*\}\s*$')
 
 
 IMAPConfig = collections.namedtuple(
@@ -141,11 +144,26 @@ def perform_actions(imap, args, msg_id: bytes):
         action(imap, args, msg_id)
 
 
+def is_valid_query(query) -> bool:
+    if not isinstance(query, str) or not query.strip():
+        return False
+    if _INVALID_QUERY_RE.search(query):
+        return False
+    try:
+        query.encode('utf-8')
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def process_message(query, imap_config, args, retries=2):
     """Try to perform actions on message specified by IMAP query.
 
     For privacy reasons, this function does not inform whether message has been found.
     """
+    if not is_valid_query(query):
+        logger.warning(f'Rejected invalid query: {query!r}.')
+        return {'processed': True}
     full_query = ["UNFLAGGED", query]
     try:
         with imap_connection(imap_config) as imap:
