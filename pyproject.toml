@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mailflagger"
+version = "0.1.0"
+description = "A program which flags emails, typically after an incoming payment"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11, <4"
+authors = [
+    { name = "Krzysztof Jurewicz", email = "krzysztof.jurewicz@gmail.com" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: No Input/Output (Daemon)",
+    "Environment :: MacOS X :: Cocoa",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications :: GTK",
+    "Framework :: AsyncIO",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Communications :: Email :: Filters",
+]
+dependencies = [
+    "pyzmq>=26,<28",
+    "msgpack>=1.2.3,<2",
+]
+
+[project.optional-dependencies]
+GUI = [
+    "wxpython>=4.1.0,<5",
+    "Gooey>=1.0.8.2,<2",
+]
+
+[project.urls]
+Homepage = "https://mailflagger.org"
+
+[project.gui-scripts]
+mailflagger = "mailflagger.cmd:main"
+
+[project.entry-points."mailflagger.plugins.commands"]
+flag = "mailflagger.plugins.manual"
+daemon = "mailflagger.server"
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mailflagger"]
+
+[tool.ruff.lint]
+select = ["E", "F", "C90"]
+ignore = ["E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
